@@ -103,6 +103,17 @@ svg [data-tip]{cursor:pointer}
 footer{background:var(--pan);padding:26px max(3vw,14px);border-top:1px solid var(--line)}
 footer details{border-top:1px solid var(--line);padding:9px 0;max-width:820px}
 footer summary{cursor:pointer;font-weight:600}
+.kut{position:fixed;inset:0;z-index:200;background:#14213acc;display:flex;align-items:center;justify-content:center;padding:16px;overflow:hidden;animation:gel .4s}
+.kut .kart{background:#fff;border-radius:22px;padding:30px 26px;text-align:center;max-width:520px;position:relative;z-index:1;animation:zip .7s cubic-bezier(.2,1.6,.4,1)}
+.kut .kalp{font-size:72px;line-height:1.2;animation:at 1s infinite}
+.kut h2{font-size:clamp(28px,6vw,40px);color:#d6336c;margin:8px 0}
+.kut p{font:600 21px Outfit,sans-serif;margin:0 0 18px}
+.kut i{position:absolute;bottom:-60px;font-style:normal;animation:uc linear infinite}
+@keyframes gel{from{opacity:0}}
+@keyframes zip{from{transform:scale(.2)}}
+@keyframes at{15%,45%{transform:scale(1.18)}30%{transform:scale(1)}}
+@keyframes uc{to{transform:translateY(-115vh) rotate(35deg)}}
+@media (prefers-reduced-motion:reduce){.kut,.kut *{animation:none!important}.kut i{display:none}}
 </style>
 </head>
 <body>
@@ -274,7 +285,11 @@ const LES=[
 const les=()=>LES.find(l=>l.id===S.les)||LES[0];
 const total=LES.reduce((s,l)=>s+l.tasks.length,0);
 
-function check(){les().tasks.forEach((t,i)=>{const k=les().id+i;if(!S.done[k]&&t.c()){S.done[k]=1}});save();progress()}
+function kutla(){if($('.kut'))return;const d=document.createElement('div');d.className='kut';d.setAttribute('role','dialog');d.setAttribute('aria-label','Bölüm tamamlandı');
+ d.innerHTML=Array.from({length:28},(_,i)=>`<i style="left:${Math.random()*96}%;font-size:${18+Math.random()*30}px;animation-duration:${3+Math.random()*3}s;animation-delay:${Math.random()*2.5}s">${['❤️','💖','💕','💘'][i%4]}</i>`).join('')+'<div class="kart"><div class="kalp">❤️</div><h2>Eren seni çok seviyor ❤️</h2><p>Çalışmaya devam ateşli kadın 🔥</p><button class="pri">Devam 💪</button></div>';
+ d.onclick=e=>{if(e.target===d||e.target.closest('button'))d.remove()};document.body.appendChild(d);d.querySelector('button').focus({preventScroll:true})}
+function check(){const l=les();l.tasks.forEach((t,i)=>{const k=l.id+i;if(!S.done[k]&&t.c()){S.done[k]=1}});S.kut=S.kut||{};
+ if(!S.kut[l.id]&&l.tasks.every((_,i)=>S.done[l.id+i])){S.kut[l.id]=1;kutla()}save();progress()}
 function progress(){const n=Object.keys(S.done).length;$('#pbar').style.width=n/total*100+'%';$('#pnum').textContent=n+' / '+total+' görev'+(n===total?' — tebrikler! Artık "Power BI\'a aşinayım, yapabilirim" diyebilirsin 🎉':'');
  $('#nav').innerHTML=LES.map(l=>{const d=l.tasks.filter((_,i)=>S.done[l.id+i]).length;return`<button data-les="${l.id}" class="${l.id===S.les?'on':''}">${l.name} ${d===l.tasks.length?'✓':`<small>${d}/${l.tasks.length}</small>`}</button>`}).join('');
  $$('#tk li').forEach((li,i)=>li.classList.toggle('ok',!!S.done[S.les+i]));
@@ -370,7 +385,7 @@ function renderLab(){const L=S.lab,score=Math.round(FIX.filter((_,i)=>L[i]).leng
 document.addEventListener('click',e=>{const t=e.target,b=t.closest('button'),d=b?b.dataset:{};
  if(d.les){load(d.les);return}
  if('hint'in d){const h=b.nextElementSibling;h.hidden=!h.hidden;return}
- if('reset'in d){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Emin misin? Tekrar bas';return}const l=S.les;LES.find(x=>x.id===l).tasks.forEach((_,i)=>delete S.done[l+i]);delete S.vis[l];if(l==='pq')S.pq={};if(l==='model')S.rels={};if(l==='tasarim'){S.lab={};S.quiz={}}if(l==='dax')S.measures=[];tour=new Set();clickedCross=presented=false;load(l);return}
+ if('reset'in d){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Emin misin? Tekrar bas';return}const l=S.les;LES.find(x=>x.id===l).tasks.forEach((_,i)=>delete S.done[l+i]);delete S.vis[l];if(S.kut)delete S.kut[l];if(l==='pq')S.pq={};if(l==='model')S.rels={};if(l==='tasarim'){S.lab={};S.quiz={}}if(l==='dax')S.measures=[];tour=new Set();clickedCross=presented=false;load(l);return}
  if(d.view){view=d.view;tour.add(view);render();check();return}
  if(d.go){load(d.go);return}
  if('new'in d){sel=null;cross=null;view='report';render();say('Şimdi bir görsel türü seç.');return}
