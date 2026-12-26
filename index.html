@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Power BI alıştırma atölyesi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#14213a;--mut:#56657c;--line:#d8dee8;--pan:#f4f6fa;--acc:#f2b600;--blue:#2a78d6;--ok:#12805c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:15px/1.55 Inter,system-ui,sans-serif;color:var(--ink);background:#fff}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.15;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 11px;min-height:36px}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);font-weight:600}
+button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+select,input{border:1px solid var(--line);border-radius:7px;padding:5px 8px;min-height:36px;background:#fff}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+header{background:var(--ink);color:#fff;padding:22px max(3vw,14px)}
+header h1{font-size:clamp(28px,4vw,42px)}
+header p{margin:8px 0 14px;max-width:70ch;color:#cfd8ea}
+.prog{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bar{width:min(380px,100%);height:9px;border-radius:6px;background:#33425f;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px max(3vw,14px);background:var(--pan);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+nav button{flex:none;border-radius:999px}
+main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:18px;padding:18px max(2vw,12px);align-items:start}
+@media(max-width:980px){main{grid-template-columns:minmax(0,1fr)}}
+#les{background:var(--pan);border-radius:12px;padding:18px}
+#les h2{font-size:25px;margin-bottom:8px}
+#les p{margin:0 0 9px}
+.tip{background:#fff6d6;border-radius:8px;padding:10px;font-size:14px}
+ol.tk{list-style:none;padding:0;margin:14px 0 0}
+.tk li{border-top:1px solid var(--line);padding:11px 0 11px 30px;position:relative}
+.tk li::before{content:"";position:absolute;left:0;top:13px;width:19px;height:19px;border-radius:50%;border:2px solid #b8c2d3}
+.tk li.ok::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#fff;font:600 13px/15px sans-serif;text-align:center}
+.tk li.ok .q{color:var(--mut)}
+.tk .h{font-size:14px;color:var(--mut);margin-top:5px}
+.tk code,#les code{background:#fff;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:13px;overflow-wrap:anywhere}
+.mini{font-size:13px;min-height:30px;padding:2px 9px;margin-top:6px}
+#app{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+#app:fullscreen{overflow:auto}
+.rib{display:flex;gap:7px;flex-wrap:wrap;padding:8px;border-bottom:1px solid var(--line);background:#fafbfc;align-items:center}
+.rib b{background:var(--acc);border-radius:5px;padding:4px 9px;font-size:13px}
+.shell{display:grid;grid-template-columns:58px minmax(0,1fr) 190px 165px}
+@media(max-width:1180px){.shell{grid-template-columns:58px minmax(0,1fr)}.pane{grid-column:1/-1;border-top:1px solid var(--line)}}
+.rail{border-right:1px solid var(--line);background:var(--pan);display:flex;flex-direction:column;gap:6px;padding:6px}
+.rail button{font-size:11px;padding:4px 0;min-height:46px}
+.pane{border-left:1px solid var(--line);padding:9px;font-size:13px;max-height:640px;overflow:auto}
+.pane h3{font-size:14px;margin:4px 0 7px}
+.center{background:#e9edf3;padding:8px;min-height:420px;overflow:hidden}
+#cvw{position:relative;width:100%;overflow:hidden}
+#cv{position:absolute;left:0;top:0;width:900px;height:540px;background:#fff;transform-origin:0 0;box-shadow:0 1px 5px #0002}
+.vz{position:absolute;border:1px solid var(--line);border-radius:8px;background:#fff;padding:7px 9px;overflow:hidden;touch-action:none;display:flex;flex-direction:column}
+.vz.sel{border:2px solid var(--blue)}
+.vz .t{font-weight:600;font-size:13px;cursor:move;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none;padding-right:22px}
+.vz .b{flex:1;overflow:auto;position:relative}
+.vz .x{position:absolute;right:3px;top:3px;min-height:22px;padding:0 6px;border:0;display:none}
+.vz.sel .x{display:block}
+.vz .rs{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 50%,#9aa7bd 50%)}
+.big{font:600 30px Outfit,sans-serif;text-align:center;margin-top:8px;white-space:nowrap}
+.sub{text-align:center;color:var(--mut);font-size:12px}
+table.tb{border-collapse:collapse;width:100%;font-size:12.5px}
+.tb th,.tb td{border-bottom:1px solid var(--line);padding:4px 7px;text-align:left;white-space:nowrap}
+.tb th{background:var(--pan);position:sticky;top:0}
+.tb td.n{text-align:right;font-variant-numeric:tabular-nums}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.types button{font-size:12px;padding:3px;min-height:34px}
+.well{border:1px dashed #aab5c8;border-radius:7px;padding:5px;margin:3px 0 8px;min-height:36px;color:var(--mut)}
+.well.over{background:#fff6d6}
+.chip{display:inline-flex;gap:5px;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin:2px;color:var(--ink)}
+.chip button{border:0;background:none;min-height:0;padding:0}
+.fld{display:block;width:100%;text-align:left;border:0;background:none;padding:2px 6px;min-height:28px;font-size:13px}
+.fld:hover{background:var(--pan)}
+.tn{font-weight:600;margin-top:7px}
+.hot{cursor:help!important}
+.flash{animation:fl 1s 2}@keyframes fl{50%{box-shadow:inset 0 0 0 3px var(--acc)}}
+.box{padding:14px}
+.scroll{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.model{position:relative;display:grid;grid-template-columns:1fr 1fr 1fr;gap:26px;padding:20px;background:#e9edf3;align-items:center}
+@media(max-width:640px){.model{grid-template-columns:1fr}}
+.mt{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px}
+.mt b{display:block;border-bottom:2px solid var(--acc);margin-bottom:4px}
+.mt button{display:block;width:100%;text-align:left;border:0;min-height:30px;padding:2px 6px}
+.dax{display:flex;gap:7px;flex-wrap:wrap;width:100%}
+.dax input{flex:1;min-width:220px;font:14px ui-monospace,Menlo,monospace}
+#msg{width:100%;font-size:13px;color:var(--mut);margin:0;min-height:20px}
+#msg.err{color:#c62f2f}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:#fff;border-radius:6px;padding:5px 9px;font-size:12.5px;z-index:99;display:none;white-space:pre}
+svg text{font:11px Inter,sans-serif;fill:#56657c}
+svg [data-tip]{cursor:pointer}
+.lab{display:grid;grid-template-columns:repeat(12,1fr);gap:10px;padding:14px;align-content:start}
+.lab .c{border:1px solid var(--line);border-radius:8px;padding:8px;background:#fff}
+.lab h4{margin:0 0 4px;font-size:13px}
+.lab svg{width:100%;height:auto;display:block}
+.fix{display:flex;flex-wrap:wrap;gap:7px;padding:12px;border-bottom:1px solid var(--line)}
+.score{font:600 22px Outfit,sans-serif;width:100%}
+.quiz{padding:14px;border-top:1px solid var(--line)}
+.quiz div.q{margin:0 0 12px}
+footer{background:var(--pan);padding:26px max(3vw,14px);border-top:1px solid var(--line)}
+footer details{border-top:1px solid var(--line);padding:9px 0;max-width:820px}
+footer summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Power BI alıştırma atölyesi</h1>
+  <p>Sekiz kısa bölüm: ekranı tanı, veriyi temizle, tabloları bağla, görsel kur, DAX yaz ve etkileyici bir rapor hazırla. Her görevi kendin deniyorsun, doğru yapınca kendiliğinden işaretleniyor. Yanlış yapmak serbest, hiçbir şey bozulmaz.</p>
+  <div class="prog"><div class="bar"><i id="pbar"></i></div><span id="pnum"></span></div>
+</header>
+<nav id="nav" aria-label="Bölümler"></nav>
+<main><section id="les"></section><section id="app"></section></main>
+<footer>
+  <h2>Gerçek Power BI'a geçerken</h2>
+  <details><summary>Bu site ile gerçek program arasındaki fark ne?</summary><p>Burası alıştırma için yapılmış sadeleştirilmiş bir taklittir, Microsoft'un ürünü değildir. Ekran düzeni, kavramlar ve buradaki DAX fonksiyonları gerçeğiyle aynı mantıkta çalışır; gerçek programda çok daha fazla seçenek vardır ve menülerin yeri sürüme göre biraz değişebilir.</p></details>
+  <details><summary>Nereden kurulur?</summary><p>Power BI Desktop ücretsizdir ve yalnızca Windows'ta çalışır (Microsoft Store'dan kurulur). Mac kullanıyorsan tarayıcıdaki Power BI hizmetini ya da Windows sanal makinesini deneyebilirsin; hizmete giriş genelde iş ya da okul e-postası ister.</p></details>
+  <details><summary>"Power BI biliyor musun?" diye sorulursa nasıl anlatırım?</summary><p>Dürüst ve somut ol: "Power Query ile veri temizleme, tablolar arası ilişki kurma, SUM, DIVIDE, CALCULATE gibi temel DAX ölçüleri ve dilimleyicili bir özet raporu hazırlama üzerinde pratik yaptım." Ardından gerçek programda küçük bir rapor yapıp göstermek en güçlü kanıt olur.</p></details>
+  <details><summary>Ölçü ile hesaplanan sütun farkı ne?</summary><p>Hesaplanan sütun her satır için bir kez hesaplanıp modelde saklanır. Ölçü ise ekrandaki filtreye göre o an hesaplanır. Toplam, oran ve yüzde için ölçü kullan.</p></details>
+  <details><summary>İlk gerçek raporum için kontrol listesi</summary><p>Veriyi temizle, tarih tablosu kur, ilişkileri kontrol et, ölçüleri adlandır, üstte 3–4 KPI kartı, altta bir trend ve bir sıralı kırılım, 1–2 dilimleyici, her görsele soruyu cevaplayan bir başlık.</p></details>
+  <p style="color:var(--mut)">Bütün veriler uydurmadır.</p>
+</footer>
+<div id="tip"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fold=s=>String(s).replace(/İ/g,'i').replace(/I/g,'i').toLowerCase().replace(/[ışğüöçâ]/g,c=>({'ı':'i','ş':'s','ğ':'g','ü':'u','ö':'o','ç':'c','â':'a'}[c]));
+const COL=['#2a78d6','#eb6834','#1baf7a','#eda100','#e87ba4','#008300','#4a3aa7','#e34948'];
+const AY=['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+const num=(v,pct)=>{if(v==null||!isFinite(v))return'(boş)';if(pct)return'%'+(v*100).toLocaleString('tr-TR',{maximumFractionDigits:1});const a=Math.abs(v);if(a>=1e6)return(v/1e6).toLocaleString('tr-TR',{maximumFractionDigits:2})+' Mn';if(a>=1e4)return(v/1e3).toLocaleString('tr-TR',{maximumFractionDigits:1})+' B';return v.toLocaleString('tr-TR',{maximumFractionDigits:2})};
+
+/* ---------- Veri ---------- */
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const URUN=[['Laptop','Elektronik',28000,.78],['Tablet','Elektronik',12000,.75],['Kulaklık','Aksesuar',1800,.55],['Klavye','Aksesuar',1100,.58],['Monitör','Elektronik',7500,.72],['Sırt çantası','Aksesuar',900,.5],['Yazıcı','Ofis',5200,.7],['Sandalye','Ofis',4300,.62]];
+const MAG=[['İstanbul','Marmara'],['Ankara','İç Anadolu'],['İzmir','Ege'],['Bursa','Marmara'],['Antalya','Akdeniz']];
+const F=[];
+for(let i=0;i<900;i++){const y=rnd()<.45?2025:2026,m=Math.min(11,Math.floor(rnd()*12+(rnd()<.18?3:0))),u=Math.floor(rnd()*8),g=Math.min(4,Math.floor(rnd()*rnd()*7)),a=1+Math.floor(rnd()*(URUN[u][2]<3000?8:3));const t=a*URUN[u][2];F.push({SiparişID:1000+i-(i%9===8?1:0),Yıl:y,AyNo:m,UrunID:u,MağazaID:g,Adet:a,Tutar:t,Maliyet:Math.round(t*(URUN[u][3]+rnd()*.08))})}
+const DIMS={
+ 'Ürünler.Ürün':{get:r=>URUN[r.UrunID][0],rel:'urun'},'Ürünler.Kategori':{get:r=>URUN[r.UrunID][1],rel:'urun'},
+ 'Mağazalar.Şehir':{get:r=>MAG[r.MağazaID][0],rel:'magaza'},'Mağazalar.Bölge':{get:r=>MAG[r.MağazaID][1],rel:'magaza'},
+ 'Takvim.Yıl':{get:r=>r.Yıl,rel:'takvim'},'Takvim.Ay':{get:r=>AY[r.AyNo],rel:'takvim'}};
+const NUMS=['Satışlar.Adet','Satışlar.Tutar','Satışlar.Maliyet','Satışlar.SiparişID'];
+const members=d=>{if(d==='Takvim.Ay')return AY;return[...new Set(F.map(DIMS[d].get))].sort((a,b)=>String(a).localeCompare(String(b),'tr'))};
+const fname=f=>f.startsWith('m:')?f.slice(2):f.split('.')[1];
+
+/* ---------- Durum ---------- */
+const KEY='pbi-atolye-v1';
+let S={done:{},rels:{},measures:[],vis:{},pq:{},lab:{},les:'tur',quiz:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let sel=null,cross=null,view='report',relPick=null;
+
+/* ---------- DAX ---------- */
+const colRef=(t,c)=>{const tb=['Satışlar','Ürünler','Mağazalar','Takvim'].find(x=>fold(x)===fold(t));if(!tb)throw '"'+t+'" diye bir tablo yok.';
+ const cs={'Satışlar':['SiparişID','Tarih','UrunID','MağazaID','Adet','Tutar','Maliyet'],'Ürünler':['UrunID','Ürün','Kategori'],'Mağazalar':['MağazaID','Şehir','Bölge'],'Takvim':['Tarih','Yıl','Ay']}[tb];
+ const col=cs.find(x=>fold(x)===fold(c));if(!col)throw tb+' tablosunda "'+c+'" sütunu yok.';return{k:'col',t:tb,c:col,id:tb+'.'+col}};
+function parse(src){
+ const re=/\s*(?:('[^']*'|[A-Za-zÇĞİÖŞÜçğıöşüâ_]+)?\[([^\]]*)\]|(\d+(?:\.\d+)?)|"([^"]*)"|([A-Za-zÇĞİÖŞÜçğıöşüâ_]+)|(<=|>=|<>|[-+*\/=<>(),;]))/y;
+ const T=[];let i=0;src=src.trim();
+ while(i<src.length){re.lastIndex=i;const m=re.exec(src);if(!m)throw 'Anlayamadığım karakter: '+src.slice(i,i+6);i=re.lastIndex;
+  if(m[2]!==undefined)T.push(m[1]?colRef(m[1].replace(/'/g,''),m[2]):{k:'ms',n:m[2]});else if(m[3])T.push({k:'v',v:+m[3]});else if(m[4]!==undefined)T.push({k:'v',v:m[4]});else if(m[5])T.push({k:'id',n:m[5]});else T.push({k:'o',o:m[6]===';'?',':m[6]})}
+ let p=0;const is=o=>T[p]&&T[p].k==='o'&&T[p].o===o;const need=o=>{if(!is(o))throw '"'+o+'" bekleniyordu. Parantez ve virgülleri kontrol et.';p++};
+ const bin=(next,ops)=>()=>{let l=next();while(T[p]&&T[p].k==='o'&&ops.includes(T[p].o)){const o=T[p++].o;l={k:'bin',o,l,r:next()}}return l};
+ const prim=()=>{const t=T[p++];if(!t)throw 'Formül yarım kalmış.';
+  if(t.k==='v'||t.k==='col'||t.k==='ms')return t;
+  if(t.k==='o'&&t.o==='-')return{k:'bin',o:'-',l:{k:'v',v:0},r:prim()};
+  if(t.k==='o'&&t.o==='('){const e=expr();need(')');return e}
+  if(t.k==='id'){if(!is('(')){const tb=['Satışlar','Ürünler','Mağazalar','Takvim'].find(x=>fold(x)===fold(t.n));if(tb)return{k:'tbl',t:tb};throw '"'+t.n+'" tanınmadı. Sütunlar Tablo[Sütun] biçiminde yazılır.'}
+   p++;const a=[];if(!is(')')){a.push(expr());while(is(',')){p++;a.push(expr())}}need(')');return{k:'fn',n:t.n.toUpperCase().replace(/İ/g,'I'),a}}
+  throw 'Beklenmeyen ifade.'};
+ const mul=bin(prim,['*','/']),add=bin(mul,['+','-']),expr=bin(add,['=','<>','<','>','<=','>=']);
+ const e=expr();if(p<T.length)throw 'Formülün sonunda fazlalık var.';return e}
+/* ctx: {alanKimliği: Set} */
+function rowsFor(ctx){const fs=Object.entries(ctx).filter(([d])=>d==='__d'||S.rels[DIMS[d].rel]);if(!fs.length)return F;
+ return F.filter(r=>fs.every(([d,set])=>d==='__d'?set.has(r.Yıl*12+r.AyNo):set.has(DIMS[d].get(r))))}
+const colVal=(r,c)=>{if(c.t==='Satışlar'){if(c.c==='Tarih')return r.Yıl*12+r.AyNo;return r[c.c]}const d=DIMS[c.id];if(!d)return r[c.c];return d.get(r)};
+function ev(n,ctx,row,depth){
+ if(depth>30)throw 'Ölçüler birbirini çağırıyor (döngü).';
+ const go=x=>ev(x,ctx,row,depth+1);
+ switch(n.k){
+  case'v':return n.v;
+  case'col':if(!row)throw n.t+'['+n.c+'] tek başına kullanılamaz; SUM gibi bir fonksiyonun içine al.';return colVal(row,n);
+  case'ms':{const m=S.measures.find(x=>fold(x.n)===fold(n.n));if(!m)throw '['+n.n+'] adında bir ölçü yok. Önce onu oluştur.';return ev(parse(m.e),ctx,null,depth+1)}
+  case'bin':{const a=go(n.l),b=go(n.r);switch(n.o){case'+':return a+b;case'-':return a-b;case'*':return a*b;case'/':return a/b;case'=':return a===b;case'<>':return a!==b;case'<':return a<b;case'>':return a>b;case'<=':return a<=b;default:return a>=b}}
+  case'fn':{const f=n.n,a=n.a;const cnt=(k)=>{if(a.length<k)throw f+' için en az '+k+' parametre gerekiyor.'};
+   if(['SUM','AVERAGE','MIN','MAX','COUNT','DISTINCTCOUNT'].includes(f)){cnt(1);if(a[0].k!=='col')throw f+' bir sütun ister: '+f+'(Satışlar[Tutar])';const v=rowsFor(ctx).map(r=>colVal(r,a[0]));if(!v.length)return null;
+    if(f==='COUNT')return v.length;if(f==='DISTINCTCOUNT')return new Set(v).size;if(f==='MIN')return Math.min(...v);if(f==='MAX')return Math.max(...v);if(typeof v[0]!=='number')throw f+' sayısal sütun ister.';const s=v.reduce((x,y)=>x+y,0);return f==='SUM'?s:s/v.length}
+   if(f==='COUNTROWS'){cnt(1);return rowsFor(ctx).length||null}
+   if(f==='DIVIDE'){cnt(2);const x=go(a[0]),y=go(a[1]);return!y?(a[2]?go(a[2]):null):x/y}
+   if(f==='SUMX'){cnt(2);return rowsFor(ctx).reduce((s,r)=>s+ev(a[1],ctx,r,depth+1),0)}
+   if(f==='RELATED'){cnt(1);return go(a[0])}
+   if(f==='IF'){cnt(2);return go(a[0])?go(a[1]):a[2]?go(a[2]):null}
+   if(f==='CALCULATE'){cnt(1);const c={...ctx};
+    for(const x of a.slice(1)){
+     if(x.k==='fn'&&x.n==='SAMEPERIODLASTYEAR'){const keys=new Set(rowsAll(ctx).map(k=>k-12));for(const d of Object.keys(c))if(d.startsWith('Takvim.')||d==='__d')delete c[d];c.__d=keys}
+     else if(x.k==='bin'&&x.o==='='&&x.l.k==='col'&&x.r.k==='v'){if(!DIMS[x.l.id])throw 'CALCULATE filtresinde Ürünler, Mağazalar ya da Takvim sütunu kullan.';const hit=members(x.l.id).find(m=>fold(m)===fold(x.r.v));c[x.l.id]=new Set([hit===undefined?x.r.v:hit])}
+     else throw 'CALCULATE filtresi şöyle yazılır: Ürünler[Kategori]="Elektronik"'}
+    return ev(a[0],c,row,depth+1)}
+   if(f==='SAMEPERIODLASTYEAR')throw 'SAMEPERIODLASTYEAR, CALCULATE içinde filtre olarak kullanılır.';
+   throw f+' bu atölyede yok. SUM, DISTINCTCOUNT, COUNTROWS, DIVIDE, CALCULATE, SUMX, IF deneyebilirsin.'}
+  case'tbl':throw 'Tablo adı tek başına bir değer değil.'}}
+/* filtre bağlamındaki takvim ayları */
+function rowsAll(ctx){const out=[];for(const y of[2024,2025,2026,2027])for(let m=0;m<12;m++){const r={Yıl:y,AyNo:m};if(Object.entries(ctx).every(([d,s])=>d==='__d'?s.has(y*12+m):!d.startsWith('Takvim.')||s.has(DIMS[d].get(r))))out.push(y*12+m)}return out}
+function value(f,ctx){try{
+ if(f.startsWith('m:'))return ev({k:'ms',n:f.slice(2)},ctx,null,0);
+ if(DIMS[f])return new Set(rowsFor(ctx).map(DIMS[f].get)).size;
+ const c=f.split('.')[1],rs=rowsFor(ctx);if(!rs.length)return null;return c==='SiparişID'?new Set(rs.map(r=>r[c])).size:rs.reduce((s,r)=>s+r[c],0)}catch(e){return null}}
+const isPct=f=>{if(!f.startsWith('m:'))return false;const v=value(f,{});return/marj|oran|%|pay/.test(fold(f))&&Math.abs(v)<=2};
+
+/* ---------- Grafikler ---------- */
+function chart(type,labels,vals,o){
+ const{w,h,pct,colors,lab=true,grid=false}=o;const fm=v=>num(v,pct);
+ const nums=vals.map(v=>v||0),max=Math.max(...nums,0)||1;let s=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img">`;
+ const tip=i=>`data-tip="${esc(labels[i])}: ${esc(fm(vals[i]))}" data-m="${esc(labels[i])}"`;
+ const col=i=>colors?colors(i):COL[0];const dim=i=>o.hi!=null&&String(labels[i])!==String(o.hi)?'opacity=".3"':'';
+ const cut=(t,n)=>String(t).length>n?String(t).slice(0,n-1)+'…':t;
+ if(type==='donut'){const tot=nums.reduce((a,b)=>a+b,0)||1,r=Math.min(h/2-6,w/4),cx=r+6,cy=h/2;let a=-Math.PI/2;
+  nums.forEach((v,i)=>{const b=a+Math.min(v/tot,.9999)*2*Math.PI,l=b-a>Math.PI?1:0,pt=(an,rr)=>`${cx+rr*Math.cos(an)} ${cy+rr*Math.sin(an)}`;
+   s+=`<path d="M${pt(a,r)}A${r} ${r} 0 ${l} 1 ${pt(b,r)}L${pt(b,r*.58)}A${r*.58} ${r*.58} 0 ${l} 0 ${pt(a,r*.58)}Z" fill="${COL[i%8]}" stroke="#fff" stroke-width="2" ${tip(i)} ${dim(i)}/>`;a=b});
+  labels.forEach((t,i)=>{const y=12+i*16;if(y<h)s+=`<rect x="${2*r+20}" y="${y-8}" width="9" height="9" rx="2" fill="${COL[i%8]}"/><text x="${2*r+33}" y="${y}">${esc(cut(t,14))} · %${Math.round(nums[i]/tot*100)}</text>`})}
+ else if(type==='bar'){const lw=Math.min(90,w*.3),bh=(h-4)/labels.length;
+  labels.forEach((t,i)=>{const y=2+i*bh,len=Math.max(0,nums[i]/max*(w-lw-(lab?58:8)));
+   s+=`<text x="${lw-5}" y="${y+bh/2+4}" text-anchor="end">${esc(cut(t,13))}</text><rect x="${lw}" y="${y+1}" width="${len}" height="${Math.max(2,bh-3)}" rx="3" fill="${col(i)}" ${tip(i)} ${dim(i)}/>`;
+   if(lab&&bh>11)s+=`<text x="${lw+len+4}" y="${y+bh/2+4}">${fm(vals[i])}</text>`})}
+ else{const pb=18,pt=lab?14:6,bw=(w-8)/labels.length,Y=v=>pt+(h-pb-pt)*(1-Math.max(0,v)/max);
+  if(grid)for(let g=0;g<=10;g++)s+=`<line x1="0" x2="${w}" y1="${Y(max*g/10)}" y2="${Y(max*g/10)}" stroke="#777"/>`;
+  s+=`<line x1="0" x2="${w}" y1="${h-pb}" y2="${h-pb}" stroke="#c4ccda"/>`;
+  const every=Math.ceil(34/bw);
+  if(type==='line'){s+=`<polyline fill="none" stroke="${COL[0]}" stroke-width="2" points="${nums.map((v,i)=>`${4+bw*(i+.5)},${Y(v)}`).join(' ')}"/>`}
+  labels.forEach((t,i)=>{const x=4+bw*i;
+   if(type==='line')s+=`<circle cx="${x+bw/2}" cy="${Y(nums[i])}" r="4" fill="${COL[0]}" stroke="#fff" stroke-width="2" ${tip(i)}/>`;
+   else s+=`<rect x="${x+2}" y="${Y(nums[i])}" width="${Math.max(2,bw-4)}" height="${h-pb-Y(nums[i])}" rx="3" fill="${col(i)}" ${tip(i)} ${dim(i)}/>`;
+   if(i%every===0)s+=`<text x="${x+bw/2}" y="${h-5}" text-anchor="middle">${esc(cut(t,Math.max(3,Math.floor(bw*every/6.5))))}</text>`;
+   if(lab&&bw>40)s+=`<text x="${x+bw/2}" y="${Y(nums[i])-5}" text-anchor="middle">${fm(vals[i])}</text>`})}
+ return s+'</svg>'}
+document.addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]'),b=$('#tip');if(!t){b.style.display='none';return}b.textContent=t.dataset.tip;b.style.display='block';b.style.left=Math.min(e.clientX+12,innerWidth-b.offsetWidth-6)+'px';b.style.top=(e.clientY+14)+'px'});
+
+/* ---------- Bölümler ---------- */
+const vis=()=>S.vis[S.les]||(S.vis[S.les]=[]);
+const has=(type,axis,val)=>vis().some(v=>v.type===type&&(!axis||v.axis===axis)&&(!val||v.values.some(val)));
+const isSales=f=>f==='Satışlar.Tutar'||(f.startsWith('m:')&&Math.abs((value(f,{})||0)-value('Satışlar.Tutar',{}))<1);
+const measureIs=fn=>S.measures.some(m=>{try{return[{},{'Takvim.Yıl':new Set([2026])},{'Ürünler.Kategori':new Set(['Ofis'])},{'Mağazalar.Şehir':new Set(['Ankara']),'Takvim.Yıl':new Set([2026])}].every(c=>{const a=ev(parse(m.e),c,null,0),b=fn(c);return a!=null&&b!=null&&Math.abs(a-b)<1e-6*Math.max(1,Math.abs(b))})}catch(e){return false}});
+const sum=(c,k)=>rowsFor(c).reduce((s,r)=>s+r[k],0);
+const T=(q,h,c)=>({q,h,c});
+let tour=new Set(),clickedCross=false,presented=false;
+const LES=[
+{id:'tur',name:'1 · Ekranı tanı',intro:`<p>Power BI Desktop'ta solda <b>üç görünüm</b> vardır: Rapor (görselleri çizdiğin tuval), Veri (tablolar) ve Model (tablolar arası bağlar). Sağda <b>Görselleştirmeler</b> ve <b>Veri</b> bölmeleri durur. Üstteki şerit ise komutlardır.</p><p>Sağdaki ekranda bu parçalara tıklayarak keşfet.</p>`,
+ tip:'Akış hep aynıdır: Veriyi al → temizle → modelle → ölçü yaz → görselleştir → paylaş.',
+ tasks:[T('Soldan <b>Veri görünümü</b>ne geç ve satırlara bak.','Sol şeritteki ikinci düğme.',()=>tour.has('data')),T('<b>Model görünümü</b>ne geç.','Sol şeritteki üçüncü düğme.',()=>tour.has('model')),T('Rapor görünümüne dön ve sağdaki <b>Veri</b> bölmesinde <code>Tutar</code> alanına tıkla.','Alan tıklayınca tuvalde bir görsel oluşur.',()=>view==='report'&&vis().some(v=>v.values.includes('Satışlar.Tutar'))),T('Görseli başlığından tutup sürükle, sağ alt köşesinden büyüt.','Başlık taşır, köşedeki üçgen boyutlandırır.',()=>tour.has('move')&&tour.has('size'))]},
+{id:'pq',name:'2 · Veriyi temizle',intro:`<p>Gerçek hayatta veri kirli gelir. <b>Power Query</b> (şeritte "Verileri dönüştür") temizlik adımlarını sırayla kaydeder; veri yenilenince aynı adımlar tekrar uygulanır.</p><p>Sağdaki ham tabloda boş satır, yinelenen kayıt, fazla boşluk, karışık harf ve metin olarak gelmiş sayılar var.</p>`,
+ tip:'Sağdaki "Uygulanan adımlar" listesi Power Query\'nin en güzel yanıdır: hatalı adımı silip geri dönebilirsin.',
+ tasks:[T('Boş satırları kaldır.','"Boş satırları kaldır" düğmesi.',()=>S.pq.blank),T('Yinelenen satırları kaldır. Önce boşluk ve harfleri düzeltmen gerekebilir!','Şehirdeki boşlukları kırpıp harfleri düzeltmeden iki kayıt aynı görünmez.',()=>S.pq.dup&&pqRows().length===6),T('Şehir sütununu kırp ve her sözcüğün ilk harfini büyüt.','"Kırp" ve "İlk harfleri büyüt".',()=>S.pq.trim&&S.pq.proper),T('Tutar sütununun türünü sayıya çevir.','Sayı sağa yaslı görünür.',()=>S.pq.type),T('<b>Kapat ve Uygula</b> ile veriyi modele yükle.','Diğer dört iş bitince basabilirsin.',()=>S.pq.apply)]},
+{id:'model',name:'3 · Modeli kur',intro:`<p>Satışlar tablosunda ürün adı yok, sadece <code>UrunID</code> var. Ad ve kategori Ürünler tablosunda. İkisini <b>ilişki</b> ile bağlarsan kategoriye göre satış hesaplanabilir.</p><p>Ortada olay tablosu (Satışlar), çevresinde açıklama tabloları: buna <b>yıldız şema</b> denir.</p><p>Bir alana tıkla, sonra diğer tablodaki eşine tıkla.</p>`,
+ tip:'Bir görselde her satırda aynı toplam çıkıyorsa ilk bakacağın yer ilişkidir.',
+ tasks:[T('Ürünler ile Satışlar\'ı bağla.','UrunID ↔ UrunID',()=>S.rels.urun),T('Mağazalar ile Satışlar\'ı bağla.','MağazaID ↔ MağazaID',()=>S.rels.magaza),T('Takvim ile Satışlar\'ı bağla.','Tarih ↔ Tarih',()=>S.rels.takvim)]},
+{id:'gorsel',name:'4 · Görseller',rels:1,intro:`<p>Önce görsel türünü seç (ya da bir alana tıkla), sonra alanları <b>Eksen</b> ve <b>Değerler</b> kutularına sürükle. Tıklamak da olur: metin alanı eksene, sayı alanı değerlere gider.</p><p>Yeni görsel için önce tuvalde boş bir yere tıkla.</p>`,
+ tip:'Zaman → çizgi. Kategori karşılaştırma → çubuk (sıralı). Tek sayı → kart. Parça-bütün → halka, ama en fazla 4-5 dilim.',
+ tasks:[T('Toplam satışı gösteren bir <b>Kart</b> ekle.','Kart + Tutar',()=>has('card',null,isSales)),T('Kategoriye göre satış için <b>Sütun</b> grafiği kur.','Eksen: Kategori, Değer: Tutar',()=>has('column','Ürünler.Kategori',isSales)),T('Aylara göre satış trendini <b>Çizgi</b> grafikle göster.','Eksen: Ay, Değer: Tutar',()=>has('line','Takvim.Ay',isSales)),T('Şehirleri büyükten küçüğe sıralı <b>Yatay çubuk</b> ile göster.','Biçim altında "Büyükten küçüğe sırala".',()=>vis().some(v=>v.type==='bar'&&v.axis==='Mağazalar.Şehir'&&v.sort&&v.values.some(isSales))),T('Kategori satırlarda, yıl sütunlarda olan bir <b>Matris</b> kur.','Matris türünde Sütunlar kutusuna Yıl.',()=>vis().some(v=>v.type==='matrix'&&v.axis==='Ürünler.Kategori'&&v.col==='Takvim.Yıl'&&v.values.length))]},
+{id:'dax',name:'5 · DAX ölçüleri',rels:1,intro:`<p><b>DAX</b> Power BI'ın formül dilidir. Ölçü, ekrandaki filtreye göre her seferinde yeniden hesaplanır.</p><p>Üstteki çubuğa <code>Ad = formül</code> yaz ve Enter'a bas. Aynı adla tekrar yazarsan ölçü güncellenir. Ölçüler Veri bölmesinde 🧮 ile görünür.</p>`,
+ tip:'CALCULATE, DAX\'ın en önemli fonksiyonudur: "bu hesabı, şu filtreyle yap" der.',
+ tasks:[T('<code>Toplam Satış</code> ölçüsünü yaz (Tutar\'ın toplamı).','Toplam Satış = SUM(Satışlar[Tutar])',()=>measureIs(c=>sum(c,'Tutar'))),T('Benzersiz sipariş sayısını veren <code>Sipariş Sayısı</code> ölçüsü.','Sipariş Sayısı = DISTINCTCOUNT(Satışlar[SiparişID])',()=>measureIs(c=>new Set(rowsFor(c).map(r=>r.SiparişID)).size)),T('<code>Kâr</code> = satış eksi maliyet.','Kâr = [Toplam Satış] - SUM(Satışlar[Maliyet])',()=>measureIs(c=>sum(c,'Tutar')-sum(c,'Maliyet'))),T('<code>Kâr Marjı</code> = kâr bölü satış (DIVIDE ile).','Kâr Marjı = DIVIDE([Kâr], [Toplam Satış])',()=>measureIs(c=>(sum(c,'Tutar')-sum(c,'Maliyet'))/sum(c,'Tutar'))),T('Sadece Elektronik satışını veren ölçü (CALCULATE).','Elektronik Satış = CALCULATE([Toplam Satış], Ürünler[Kategori]="Elektronik")',()=>measureIs(c=>sum({...c,'Ürünler.Kategori':new Set(['Elektronik'])},'Tutar'))),T('<code>Geçen Yıl Satış</code>: bir önceki yılın aynı dönemi. Sonra bir kartta göster.','Geçen Yıl Satış = CALCULATE([Toplam Satış], SAMEPERIODLASTYEAR(Takvim[Tarih]))',()=>S.measures.some(m=>/SAMEPERIODLASTYEAR/i.test(m.e)&&has('card',null,f=>f==='m:'+m.n)))]},
+{id:'filtre',name:'6 · Filtre ve etkileşim',rels:1,intro:`<p>Raporu canlı yapan şey etkileşimdir. <b>Dilimleyici</b> okuyan kişinin filtre seçtiği görseldir. Ayrıca bir grafikteki çubuğa tıklamak diğer görselleri de süzer (<b>çapraz filtre</b>).</p>`,
+ tip:'Sunumda bir çubuğa tıklayıp bütün sayfanın değiştiğini göstermek çok etkiler.',
+ tasks:[T('Yıl için bir <b>Dilimleyici</b> ekle ve 2026 seç.','Dilimleyici + Yıl',()=>vis().some(v=>v.type==='slicer'&&v.axis==='Takvim.Yıl'&&v.pick===2026)),T('Bir satış kartı ve şehir grafiği ekle.','Kart: Tutar. Sütun/çubuk: Şehir + Tutar.',()=>has('card',null,isSales)&&vis().some(v=>['bar','column'].includes(v.type)&&v.axis==='Mağazalar.Şehir'&&v.values.length)),T('Bir şehrin çubuğuna tıkla ve kartın değiştiğini gör.','Tekrar tıklayınca filtre kalkar.',()=>clickedCross)]},
+{id:'tasarim',name:'7 · Etkileyici rapor',intro:`<p>Sağda bilerek kötü yapılmış bir rapor var. Düzeltmeleri <b>tek tek aç</b> ve her birinin neyi değiştirdiğine bak. Sonra alttaki "hangi grafik?" sorularını çöz.</p>`,
+ tip:'5 saniye testi: Birine raporu 5 saniye göster. En önemli sayıyı söyleyemiyorsa sadeleştir.',
+ tasks:[T('Sekiz düzeltmenin hepsini uygula.','Hepsi açık olunca puan 100 olur.',()=>FIX.every((_,i)=>S.lab[i])),T('"Hangi grafik?" sorularının hepsini doğru cevapla.','Yanlışta tekrar deneyebilirsin.',()=>QUIZ.every((q,i)=>S.quiz[i]===q[2]))]},
+{id:'final',name:'8 · Kendi raporun',rels:1,intro:`<p>Yöneticin soruyor: <b>"2026'da satışlar nasıl gitti, nereden kazanıyoruz?"</b></p><p>Tek sayfalık raporu baştan sen kur. İhtiyacın olan ölçüyü üstten yazabilirsin. Bitince <b>Sunum modu</b>na geç.</p>`,
+ tip:'Z düzeni: göz sol üstten başlar. En önemli sayıyı oraya, detayı aşağıya koy.',
+ tasks:[T('Üst sırada en az 3 kart.','Kartların üst kenarı tuvalin üst bölümünde olsun.',()=>vis().filter(v=>v.type==='card'&&v.values.length&&v.y<120).length>=3),T('Bir trend (çizgi) ve sıralı bir çubuk/sütun.','Ay için çizgi; ürün ya da şehir için sıralı çubuk.',()=>vis().some(v=>v.type==='line'&&v.axis==='Takvim.Ay'&&v.values.length)&&vis().some(v=>['bar','column'].includes(v.type)&&v.sort&&v.axis&&v.values.length)),T('Bir dilimleyici.','Yıl ya da bölge.',()=>vis().some(v=>v.type==='slicer'&&v.axis)),T('Her grafiğe kendi cümlenle bir başlık yaz.','Görseli seç, Biçim → Başlık. Örn. "En çok ciro İstanbul\'dan".',()=>{const g=vis().filter(v=>['bar','column','line','donut'].includes(v.type));return g.length>=2&&g.every(v=>v.title&&v.title.length>5)}),T('Görseller üst üste binmesin.','Boşluk bırakarak hizala.',()=>{const v=vis();return v.length>=5&&v.every((a,i)=>v.slice(i+1).every(b=>a.x+a.w<=b.x||b.x+b.w<=a.x||a.y+a.h<=b.y||b.y+b.h<=a.y))}),T('Raporu <b>Sunum modu</b>nda aç.','Şeritteki düğme.',()=>presented)]}];
+const les=()=>LES.find(l=>l.id===S.les)||LES[0];
+const total=LES.reduce((s,l)=>s+l.tasks.length,0);
+
+function check(){les().tasks.forEach((t,i)=>{const k=les().id+i;if(!S.done[k]&&t.c()){S.done[k]=1}});save();progress()}
+function progress(){const n=Object.keys(S.done).length;$('#pbar').style.width=n/total*100+'%';$('#pnum').textContent=n+' / '+total+' görev'+(n===total?' — tebrikler! Artık "Power BI\'a aşinayım, yapabilirim" diyebilirsin 🎉':'');
+ $('#nav').innerHTML=LES.map(l=>{const d=l.tasks.filter((_,i)=>S.done[l.id+i]).length;return`<button data-les="${l.id}" class="${l.id===S.les?'on':''}">${l.name} ${d===l.tasks.length?'✓':`<small>${d}/${l.tasks.length}</small>`}</button>`}).join('');
+ $$('#tk li').forEach((li,i)=>li.classList.toggle('ok',!!S.done[S.les+i]));
+ const l=les(),i=LES.indexOf(l),nx=LES[i+1],fin=$('#fin');if(fin)fin.innerHTML=nx&&l.tasks.every((_,j)=>S.done[l.id+j])?`<button class="pri" data-les="${nx.id}">Sıradaki: ${nx.name}</button>`:''}
+function load(id){S.les=id;sel=null;cross=null;view='report';relPick=null;const l=les();
+ if(l.rels)S.rels={urun:1,magaza:1,takvim:1};
+ $('#les').innerHTML=`<h2>${l.name}</h2>${l.intro}<p class="tip">💡 ${l.tip}</p><ol class="tk" id="tk">${l.tasks.map(t=>`<li><div class="q">${t.q}</div><button class="mini" data-hint>İpucu</button><div class="h" hidden>${esc(t.h)}</div></li>`).join('')}</ol><div id="fin"></div><button class="mini" data-reset>Bu bölümü sıfırla</button>`;
+ render();check();save()}
+
+/* ---------- Ekran çizimi ---------- */
+function render(){const a=$('#app');if(S.les==='pq')return renderPQ();if(S.les==='tasarim')return renderLab();
+ if(S.les==='model')view='model';
+ const dax=['dax','final'].includes(S.les);
+ a.innerHTML=`<div class="rib"><b>Giriş</b><button data-go="pq">Verileri dönüştür</button><button data-new>Yeni görsel alanı</button>${cross?`<button data-uncross>Filtreyi kaldır: ${esc(cross.val)}</button>`:''}<button data-present>▶ Sunum modu</button>
+ ${dax?`<form class="dax" id="daxf"><input id="daxi" aria-label="DAX ölçüsü" placeholder="Toplam Satış = SUM(Satışlar[Tutar])" autocomplete="off" spellcheck="false"><button class="pri">Ölçüyü kaydet</button></form>`:''}<p id="msg"></p></div>
+ <div class="shell"><div class="rail">${[['report','📊<br>Rapor'],['data','🗂<br>Veri'],['model','🔗<br>Model']].map(([k,n])=>`<button data-view="${k}" class="${view===k?'on':''}">${n}</button>`).join('')}</div>
+ <div id="mid" class="${view==='report'?'center':''}"></div><div class="pane" id="vp"></div><div class="pane" id="dp"></div></div>`;
+ mid();panes()}
+function mid(){const m=$('#mid');if(!m)return;
+ if(view==='data'){m.innerHTML=`<div class="box"><p><b>Satışlar</b> tablosu · ${F.length} satır (ilk 60 gösteriliyor)</p><div class="scroll"><table class="tb"><tr>${['SiparişID','Tarih','UrunID','MağazaID','Adet','Tutar','Maliyet'].map(c=>`<th>${c}</th>`).join('')}</tr>${F.slice(0,60).map(r=>`<tr><td>${r.SiparişID}</td><td>${AY[r.AyNo]} ${r.Yıl}</td><td>${r.UrunID+1}</td><td>${r.MağazaID+1}</td><td class="n">${r.Adet}</td><td class="n">${r.Tutar.toLocaleString('tr-TR')}</td><td class="n">${r.Maliyet.toLocaleString('tr-TR')}</td></tr>`).join('')}</table></div></div>`;return}
+ if(view==='model'){const t=(n,fs,rel)=>`<div class="mt"><b>${n}${rel&&S.rels[rel]?' — bağlı ✓':''}</b>${fs.map(f=>`<button data-rel="${n}.${f}" class="${relPick===n+'.'+f?'on':''}">${f}</button>`).join('')}</div>`;
+  const R=[['urun','Ürünler[UrunID]','UrunID'],['magaza','Mağazalar[MağazaID]','MağazaID'],['takvim','Takvim[Tarih]','Tarih']].filter(r=>S.rels[r[0]]);
+  m.innerHTML=`<div class="model"><div style="display:grid;gap:14px">${t('Ürünler',['UrunID','Ürün','Kategori'],'urun')}${t('Mağazalar',['MağazaID','Şehir','Bölge'],'magaza')}</div>${t('Satışlar',['SiparişID','Tarih','UrunID','MağazaID','Adet','Tutar','Maliyet'])}${t('Takvim',['Tarih','Yıl','Ay'],'takvim')}</div><div class="box">${R.length?R.map(r=>`<div>🔗 ${r[1]} (1) → (∗) Satışlar[${r[2]}]</div>`).join(''):'Henüz ilişki yok.'}</div>`;return}
+ m.innerHTML='<div id="cvw"><div id="cv"></div></div>';fit();drawAll()}
+function fit(){const w=$('#cvw');if(!w)return;const k=w.clientWidth/900;$('#cv').style.transform=`scale(${k})`;w.style.height=540*k+'px';w.dataset.k=k}
+addEventListener('resize',fit);
+function ctxFor(v){const c={};for(const s of vis())if(s.type==='slicer'&&s.axis&&s.pick!=null&&s!==v)c[s.axis]=new Set([s.pick]);
+ if(cross&&cross.id!==v.id){const prev=c[cross.dim];c[cross.dim]=prev&&!prev.has(cross.raw)?new Set():new Set([cross.raw])}return c}
+const autoTitle=v=>v.values.length?fname(v.values[0])+(v.axis?' · '+fname(v.axis):''):v.axis?fname(v.axis):'Boş görsel';
+function body(v){const c=ctxFor(v),w=v.w-20,h=v.h-38,m=v.values[0];
+ const none=t=>`<div class="sub" style="margin-top:14px">${t}</div>`;
+ if(v.type==='slicer'){if(!v.axis)return none('Buraya bir alan ekle (ör. Yıl)');return members(v.axis).map(x=>`<label style="display:block;font-size:13px"><input type="radio" name="s${v.id}" style="min-height:0" data-slice="${v.id}" value="${esc(x)}" ${v.pick===x?'checked':''}> ${x}</label>`).join('')+(v.pick!=null?`<button class="mini" data-unslice="${v.id}">Temizle</button>`:'')}
+ if(!m)return none('Değerler kutusuna bir alan ekle');
+ if(v.type==='card')return`<div class="big">${num(value(m,c),isPct(m))}</div><div class="sub">${esc(fname(m))}</div>`;
+ if(v.type==='table'){const ax=v.axis;const rows=ax?members(ax):[null];return`<table class="tb"><tr>${ax?`<th>${fname(ax)}</th>`:''}${v.values.map(f=>`<th>${esc(fname(f))}</th>`).join('')}</tr>${rows.map(r=>`<tr>${ax?`<td>${r}</td>`:''}${v.values.map(f=>`<td class="n">${num(value(f,ax?{...c,[ax]:new Set([r])}:c),isPct(f))}</td>`).join('')}</tr>`).join('')}</table>`}
+ if(!v.axis)return none('Eksen kutusuna bir alan ekle');
+ const narrow=(d,x)=>c[d]&&!c[d].has(x)&&S.rels[DIMS[d].rel]?new Set():new Set([x]);
+ let lab=members(v.axis).filter(x=>!(c[v.axis]&&!c[v.axis].has(x)&&S.rels[DIMS[v.axis].rel]));
+ if(v.type==='matrix'){const cols=v.col?members(v.col):[];const cell=(x,y)=>{const k={...c};if(x!==null)k[v.axis]=new Set([x]);if(y!==null)k[v.col]=narrow(v.col,y);return num(value(m,k),isPct(m))};
+  return`<table class="tb"><tr><th>${fname(v.axis)}</th>${cols.map(y=>`<th>${y}</th>`).join('')}<th>Toplam</th></tr>${lab.map(x=>`<tr><td>${x}</td>${cols.map(y=>`<td class="n">${cell(x,y)}</td>`).join('')}<td class="n">${cell(x,null)}</td></tr>`).join('')}<tr><th>Toplam</th>${cols.map(y=>`<th>${cell(null,y)}</th>`).join('')}<th>${cell(null,null)}</th></tr></table>`}
+ let pts=lab.map(x=>[x,value(m,{...c,[v.axis]:new Set([x])})]);
+ if(v.sort&&v.type!=='line')pts.sort((a,b)=>(b[1]||0)-(a[1]||0));
+ if(!pts.length)return none('Bu filtrede veri yok');
+ return chart(v.type,pts.map(p=>p[0]),pts.map(p=>p[1]),{w,h,pct:isPct(m),lab:v.labels!==false,hi:cross&&cross.id===v.id?cross.raw:null})}
+function drawAll(){const cv=$('#cv');if(!cv)return;cv.innerHTML=vis().map(v=>`<div class="vz ${sel===v.id?'sel':''}" data-v="${v.id}" style="left:${v.x}px;top:${v.y}px;width:${v.w}px;height:${v.h}px"><div class="t">${esc(v.title||autoTitle(v))}</div><button class="x" data-del="${v.id}" aria-label="Görseli sil">✕</button><div class="b">${body(v)}</div><div class="rs"></div></div>`).join('')||'<p style="color:#8793a8;text-align:center;margin-top:230px;font-size:18px">Boş tuval. Bir görsel türü seç ya da sağdaki bir alana tıkla.</p>'}
+const TYPES=[['card','Kart'],['column','Sütun'],['bar','Yatay çubuk'],['line','Çizgi'],['donut','Halka'],['table','Tablo'],['matrix','Matris'],['slicer','Dilimleyici']];
+const cur=()=>vis().find(v=>v.id===sel);
+function panes(){const vp=$('#vp'),dp=$('#dp');if(!vp)return;const v=cur();
+ const chip=(well,f)=>`<span class="chip">${esc(fname(f))}<button data-unf="${well}|${esc(f)}" aria-label="Kaldır">✕</button></span>`;
+ const well=(k,n,fs)=>`<div>${n}</div><div class="well" data-well="${k}">${fs.map(f=>chip(k,f)).join('')||'alanı buraya sürükle'}</div>`;
+ vp.innerHTML=`<h3>Görselleştirmeler</h3><div class="types">${TYPES.map(([k,n])=>`<button data-type="${k}" class="${v&&v.type===k?'on':''}">${n}</button>`).join('')}</div>`+(v?`<div style="margin-top:9px">${v.type!=='card'?well('axis',v.type==='slicer'?'Alan':v.type==='matrix'?'Satırlar':'Eksen',v.axis?[v.axis]:[]):''}${v.type==='matrix'?well('col','Sütunlar',v.col?[v.col]:[]):''}${v.type!=='slicer'?well('values','Değerler',v.values):''}</div><h3>Biçim</h3><label>Başlık<input id="ftitle" value="${esc(v.title||'')}" style="width:100%" placeholder="${esc(autoTitle(v))}"></label>${['column','bar','donut'].includes(v.type)?`<label style="display:block"><input type="checkbox" id="fsort" style="min-height:0" ${v.sort?'checked':''}> Büyükten küçüğe sırala</label>`:''}${['column','bar','line'].includes(v.type)?`<label style="display:block"><input type="checkbox" id="flab" style="min-height:0" ${v.labels!==false?'checked':''}> Veri etiketleri</label>`:''}`:'<p style="color:var(--mut)">Ayar için bir görsel seç.</p>');
+ const fb=(f,n)=>`<button class="fld" draggable="true" data-f="${esc(f)}">${n}</button>`;
+ dp.innerHTML=`<h3>Veri</h3><div class="tn">Satışlar</div>${NUMS.map(f=>fb(f,'Σ '+fname(f))).join('')}${S.measures.map(m=>fb('m:'+m.n,'🧮 '+esc(m.n))+`<button class="mini" data-dm="${esc(m.n)}" title="${esc(m.e)}">düzenle</button>`).join('')}${['Ürünler','Mağazalar','Takvim'].map(t=>`<div class="tn">${t}</div>${Object.keys(DIMS).filter(d=>d.startsWith(t+'.')).map(f=>fb(f,'Abc '+fname(f))).join('')}`).join('')}`}
+function redraw(){drawAll();panes();check()}
+function spot(w,h){const v=vis();for(let y=10;y<=540-h;y+=10)for(let x=10;x<=900-w;x+=10)if(v.every(b=>x+w+8<=b.x||b.x+b.w+8<=x||y+h+8<=b.y||b.y+b.h+8<=y))return{x,y};return{x:20+v.length*14%200,y:20+v.length*14%200}}
+const SIZE={card:[200,100],slicer:[150,190],column:[360,220],bar:[360,220],line:[440,220],donut:[320,200],table:[360,220],matrix:[400,200]};
+function addVis(type){const[w,h]=SIZE[type];const v={id:Date.now()+Math.floor(Math.random()*999),type,...spot(w,h),w,h,axis:null,col:null,values:[],title:'',sort:false};vis().push(v);sel=v.id;return v}
+function addField(f,well){let v=cur();if(!v)v=addVis(DIMS[f]?'column':'card');
+ const dim=!!DIMS[f];if(!well)well=v.type==='slicer'?'axis':dim?(v.type==='card'?'values':v.type==='matrix'&&v.axis?'col':'axis'):'values';
+ if(well!=='values'&&!dim)return say('Eksene sayısal alan değil, bir kategori alanı koy (Abc).',1);
+ if(well==='values'&&dim)return say('Değerler kutusuna sayı ya da ölçü koy (Σ veya 🧮).',1);
+ if(well==='values'){if(v.type==='table'){if(!v.values.includes(f))v.values.push(f)}else v.values=[f]}else{v[well]=f;if(well==='axis')v.pick=null}
+ view==='report'?redraw():render()}
+function say(t,err){const m=$('#msg');if(m){m.textContent=t;m.className=err?'err':''}}
+
+/* ---------- Power Query ---------- */
+const RAW=[['1','  istanbul','Laptop','28000'],['2','ANKARA ','Tablet','12000'],['','','',''],['3','İzmir','Monitör','7500'],['1','İstanbul','Laptop','28000'],['4',' bursa','Yazıcı','5200'],['','','',''],['5','Antalya  ','Kulaklık','1800'],['6','ankara','Klavye','1100'],['3','izmir ','Monitör','7500']];
+function pqRows(){let r=RAW.map(x=>[...x]);const p=S.pq;if(p.blank)r=r.filter(x=>x.join(''));
+ r.forEach(x=>{if(p.trim)x[1]=x[1].trim();if(p.proper)x[1]=x[1].toLocaleLowerCase('tr').replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toLocaleUpperCase('tr'))});
+ if(p.dup){const seen=new Set();r=r.filter(x=>{const k=x.join('|');if(seen.has(k))return false;seen.add(k);return true})}return r}
+const PQ=[['blank','Boş satırları kaldır'],['trim','Şehir: Kırp'],['proper','Şehir: İlk harfleri büyüt'],['dup','Yinelenenleri kaldır'],['type','Tutar: Tür → Tam sayı']];
+function renderPQ(){const r=pqRows(),p=S.pq,on=PQ.filter(x=>p[x[0]]);
+ $('#app').innerHTML=`<div class="rib"><b>Power Query Düzenleyicisi</b>${PQ.map(([k,n])=>`<button data-pq="${k}" ${p[k]?'disabled style="opacity:.45"':''}>${n}</button>`).join('')}<button class="pri" data-apply>Kapat ve Uygula</button><p id="msg">${p.apply?'Veri modele yüklendi ✓':''}</p></div><div class="box"><p>${r.length} satır</p><div class="scroll"><table class="tb"><tr><th>SiparişNo</th><th>Şehir</th><th>Ürün</th><th>${p.type?'1²3':'ABC'} Tutar</th></tr>${r.map(x=>`<tr style="white-space:pre">${x.map((c,i)=>`<td class="${i===3&&p.type?'n':''}" style="white-space:pre">${c===''?'<i style="color:#98a">null</i>':i===1&&c!==c.trim()?`<mark>${c.replace(/ /g,'·')}</mark>`:c}</td>`).join('')}</tr>`).join('')}</table></div><h3 style="margin-top:12px">Uygulanan adımlar</h3><div class="steps"><span class="chip">Kaynak</span>${on.map(([k,n])=>`<span class="chip">${n}<button data-pqx="${k}" aria-label="Adımı sil">✕</button></span>`).join('')}</div></div>`}
+
+/* ---------- Tasarım laboratuvarı ---------- */
+const FIX=['Cevap veren başlık','Büyükten küçüğe sırala','Pastayı çubuğa çevir','KPI kartlarını öne al','Tek renk + tek vurgu','Süsleri temizle','Sayıları sadeleştir','Kenarları hizala'];
+const QUIZ=[['Aylık satış trendi nasıl değişti?',['Halka','Çizgi','Kart'],1],['12 ürünü satışa göre karşılaştır.',['Sıralı yatay çubuk','Halka','Çizgi'],0],['Bu yılın toplam cirosu kaç?',['Tablo','Matris','Kart'],2],['Bölge × yıl kırılımında tam rakamlar lazım.',['Kart','Matris','Halka'],1],['Okuyan kişi yılı kendisi seçsin.',['Dilimleyici','Başlık','Veri etiketi'],0]];
+function renderLab(){const L=S.lab,score=Math.round(FIX.filter((_,i)=>L[i]).length/FIX.length*100);
+ const by=(d,c)=>members(d).map(x=>[x,value('Satışlar.Tutar',{...c,[d]:new Set([x])})||0]);
+ const Y={'Takvim.Yıl':new Set([2026])};const saved=S.rels;S.rels={urun:1,magaza:1,takvim:1};
+ let ur=by('Ürünler.Ürün',Y);if(L[1])ur.sort((a,b)=>b[1]-a[1]);const sh=by('Mağazalar.Şehir',Y),mo=by('Takvim.Ay',Y),now=value('Satışlar.Tutar',Y),prev=value('Satışlar.Tutar',{'Takvim.Yıl':new Set([2025])}),kar=now-sum(Y,'Maliyet');S.rels=saved;
+ const fmtv=v=>L[6]?num(v):v.toFixed(4)+' TL';
+ const top=[...ur].sort((a,b)=>b[1]-a[1])[0];
+ const rainbow=i=>['#ff0000','#00c800','#ff00ff','#ffa500','#00bcd4','#8b4513','#ffd700','#0000ff'][i%8];
+ const best=a=>{const m=Math.max(...a.map(x=>x[1]));return i=>a[i][1]===m?'#eb6834':'#2a78d6'};
+ const st=(span,i)=>`grid-column:span ${span};${L[5]?'':'border:3px ridge #7a4bb3;background:#fff8c9;box-shadow:5px 5px 0 #999;'}${L[7]?'':`margin:${[0,14,3,22,9,0][i]}px ${[9,0,16,2,0,12][i]}px 0 ${[0,7,0,12,4,0][i]}px;`}`;
+ const g=(a,type,i)=>chart(type,a.map(x=>x[0]),a.map(x=>x[1]),{w:420,h:190,colors:L[4]?best(a):rainbow,lab:!!L[6],grid:!L[5]});
+ const kpi=[['2026 ciro',num(now),`${now>=prev?'▲':'▼'} %${Math.abs((now/prev-1)*100).toFixed(1)} (2025'e göre)`],['Kâr',num(kar),'satış − maliyet'],['Kâr marjı',num(kar/now,true),'kâr ÷ satış']].map((k,i)=>`<div class="c" style="${st(4,i)}"><h4>${k[0]}</h4><div class="big">${L[6]?k[1]:i<2?[now,kar][i].toFixed(4):(kar/now).toFixed(8)}</div><div class="sub">${k[2]}</div></div>`).join('');
+ const charts=`<div class="c" style="${st(6,3)}"><h4>${L[0]?`${top[0]} cironun en büyük kaynağı`:'Grafik 1'}</h4>${g(ur,'bar')}</div><div class="c" style="${st(6,4)}"><h4>${L[0]?'Satışın en güçlü olduğu şehir turuncu':'veri2'}</h4>${L[2]?g([...sh].sort((a,b)=>b[1]-a[1]),'bar'):g(sh,'donut')}</div><div class="c" style="${st(12,5)}"><h4>${L[0]?'2026 aylık satış seyri':'Chart Title'}</h4>${chart('line',mo.map(x=>x[0]),mo.map(x=>x[1]),{w:860,h:150,lab:!!L[6],grid:!L[5]})}</div>`;
+ $('#app').innerHTML=`<div class="fix"><div class="score">Rapor puanı: ${score} / 100</div>${FIX.map((f,i)=>`<button data-fix="${i}" class="${L[i]?'on':''}" aria-pressed="${!!L[i]}">${L[i]?'✓ ':''}${f}</button>`).join('')}</div><div class="lab" style="${L[5]?'background:#f4f6fa':'background:#ffd9ec'}">${L[3]?kpi+charts:charts+kpi}</div><div class="quiz"><h3>Hangi grafik?</h3>${QUIZ.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p>${q[1].map((o,j)=>`<button data-quiz="${i}-${j}" class="${S.quiz[i]===j?'on':''}">${o}${S.quiz[i]===j?(j===q[2]?' ✓':' ✗'):''}</button>`).join(' ')}</div>`).join('')}</div>`}
+
+/* ---------- Olaylar ---------- */
+document.addEventListener('click',e=>{const t=e.target,b=t.closest('button'),d=b?b.dataset:{};
+ if(d.les){load(d.les);return}
+ if('hint'in d){const h=b.nextElementSibling;h.hidden=!h.hidden;return}
+ if('reset'in d){if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Emin misin? Tekrar bas';return}const l=S.les;LES.find(x=>x.id===l).tasks.forEach((_,i)=>delete S.done[l+i]);delete S.vis[l];if(l==='pq')S.pq={};if(l==='model')S.rels={};if(l==='tasarim'){S.lab={};S.quiz={}}if(l==='dax')S.measures=[];tour=new Set();clickedCross=presented=false;load(l);return}
+ if(d.view){view=d.view;tour.add(view);render();check();return}
+ if(d.go){load(d.go);return}
+ if('new'in d){sel=null;cross=null;view='report';render();say('Şimdi bir görsel türü seç.');return}
+ if('uncross'in d){cross=null;render();return}
+ if('present'in d){presented=true;sel=null;view='report';render();const el=$('#mid');const r=el.requestFullscreen&&el.requestFullscreen();if(r)r.then(()=>{fit();say('')}).catch(()=>{});check();return}
+ if(d.type){const v=cur();if(v){v.type=d.type;if(d.type==='card')v.axis=null}else addVis(d.type);view='report';if($('#cv'))redraw();else render();return}
+ if(d.del){const a=vis();a.splice(a.findIndex(v=>v.id==d.del),1);sel=null;if(cross&&cross.id==d.del)cross=null;redraw();return}
+ if(d.f){addField(d.f);return}
+ if(d.unf){const[w,f]=d.unf.split('|'),v=cur();if(w==='values')v.values=v.values.filter(x=>x!==f);else{v[w]=null;v.pick=null}redraw();return}
+ if(d.dm){const m=S.measures.find(x=>x.n===d.dm),i=$('#daxi');if(i){i.value=m.n+' = '+m.e;i.focus()}else say(m.n+' = '+m.e);return}
+ if(d.unslice){const v=vis().find(x=>x.id==d.unslice);v.pick=null;redraw();return}
+ if(d.rel){if(!relPick||relPick.split('.')[0]===d.rel.split('.')[0]){relPick=d.rel;mid();return}
+  const pair=[relPick,d.rel].sort().join('+');const ok={urun:['Satışlar.UrunID','Ürünler.UrunID'],magaza:['Mağazalar.MağazaID','Satışlar.MağazaID'],takvim:['Satışlar.Tarih','Takvim.Tarih']};
+  const k=Object.keys(ok).find(k=>[...ok[k]].sort().join('+')===pair);relPick=null;if(k)S.rels[k]=1;mid();check();say(k?'İlişki kuruldu ✓':'Bu iki alan eşleşmiyor. Her iki tabloda aynı anahtarı seç.',!k);return}
+ if(d.pq){S.pq[d.pq]=1;S.pq.apply=0;renderPQ();check();if(d.pq==='dup'&&pqRows().filter(x=>x[0]).length>6)$('#msg').textContent='Bazı yinelenenler kaldı: yazılışları farklı olan satırlar aynı sayılmaz. Önce Kırp ve harfleri düzelt.';return}
+ if(d.pqx){delete S.pq[d.pqx];S.pq.apply=0;renderPQ();check();return}
+ if('apply'in d){if(PQ.every(x=>S.pq[x[0]])&&pqRows().length===6){S.pq.apply=1;renderPQ();check()}else $('#msg').textContent='Henüz temiz değil: 6 satır kalmalı ve tüm adımlar uygulanmalı.';return}
+ if(d.fix!==undefined){S.lab[d.fix]=!S.lab[d.fix];const y=scrollY;renderLab();scrollTo(0,y);check();return}
+ if(d.quiz){const[i,j]=d.quiz.split('-').map(Number);S.quiz[i]=j;const y=scrollY;renderLab();scrollTo(0,y);check();return}
+ const bar=t.closest('[data-m]'),vz=t.closest('.vz');
+ if(bar&&vz){const v=vis().find(x=>x.id==vz.dataset.v);if(v&&v.axis&&v.type!=='line'){const raw=members(v.axis).find(x=>String(x)===bar.dataset.m);cross=cross&&cross.id===v.id&&cross.raw===raw?null:{id:v.id,dim:v.axis,raw,val:bar.dataset.m};if(cross&&v.axis==='Mağazalar.Şehir'&&has('card',null,isSales))clickedCross=true;sel=v.id;const y=scrollY;render();scrollTo(0,y);check()}}});
+document.addEventListener('change',e=>{const t=e.target,v=cur();
+ if(t.dataset.slice){const s=vis().find(x=>x.id==t.dataset.slice);s.pick=members(s.axis).find(x=>String(x)===t.value);redraw();return}
+ if(!v)return;if(t.id==='ftitle'){v.title=t.value.trim();drawAll();check()}if(t.id==='fsort'){v.sort=t.checked;redraw()}if(t.id==='flab'){v.labels=t.checked;redraw()}});
+document.addEventListener('submit',e=>{e.preventDefault();const raw=$('#daxi').value,i=raw.indexOf('=');
+ if(i<1)return say('Biçim: Ölçü Adı = formül',1);const n=raw.slice(0,i).trim(),ex=raw.slice(i+1).trim();
+ const old=S.measures.findIndex(m=>fold(m.n)===fold(n));const backup=[...S.measures];
+ try{if(!n||/[\[\]|<>"]/.test(n))throw 'Ölçü adında köşeli parantez ya da özel işaret olmasın.';const m={n:old<0?n:S.measures[old].n,e:ex};if(old<0)S.measures.push(m);else S.measures[old]=m;const val=ev(parse(ex),{},null,0);
+  panes();check();$('#daxi').value='';drawAll();say(`✓ ${m.n} kaydedildi. Filtresiz değeri: ${num(val,isPct('m:'+m.n))}`)}catch(err){S.measures=backup;say(typeof err==='string'?err:'Formül hesaplanamadı.',1)}});
+/* sürükle-bırak */
+document.addEventListener('dragstart',e=>{const f=e.target.closest&&e.target.closest('[data-f]');if(f)e.dataTransfer.setData('text/plain',f.dataset.f)});
+document.addEventListener('dragover',e=>{const w=e.target.closest&&e.target.closest('.well,#cv');if(w){e.preventDefault();if(w.classList.contains('well'))w.classList.add('over')}});
+document.addEventListener('dragleave',e=>{e.target.classList&&e.target.classList.remove('over')});
+document.addEventListener('drop',e=>{const f=e.dataTransfer.getData('text/plain');const w=e.target.closest('.well,#cv');if(!w||!(DIMS[f]||NUMS.includes(f)||f.startsWith('m:')))return;e.preventDefault();const vz=e.target.closest('.vz');if(vz)sel=+vz.dataset.v;else if(w.id==='cv')sel=null;addField(f,w.dataset.well)});
+/* taşıma ve boyutlandırma */
+document.addEventListener('pointerdown',e=>{const cv=e.target.closest('#cv');if(!cv)return;const vz=e.target.closest('.vz');
+ if(!vz){sel=null;drawAll();panes();return}const v=vis().find(x=>x.id==vz.dataset.v);
+ if(sel!==v.id){sel=v.id;$$('.vz').forEach(n=>n.classList.toggle('sel',n===vz));panes()}
+ const size=e.target.classList.contains('rs'),move=e.target.classList.contains('t');if(!size&&!move)return;e.preventDefault();
+ const k=+$('#cvw').dataset.k,sx=e.clientX,sy=e.clientY,o={...v};let moved=false;
+ const mv=ev2=>{const dx=(ev2.clientX-sx)/k,dy=(ev2.clientY-sy)/k,sn=n=>Math.round(n/10)*10;if(Math.abs(dx)+Math.abs(dy)<8)return;moved=true;
+  if(size){v.w=Math.min(900-v.x,Math.max(130,sn(o.w+dx)));v.h=Math.min(540-v.y,Math.max(80,sn(o.h+dy)))}else{v.x=Math.max(0,Math.min(900-v.w,sn(o.x+dx)));v.y=Math.max(0,Math.min(540-v.h,sn(o.y+dy)))}
+  Object.assign(vz.style,{left:v.x+'px',top:v.y+'px',width:v.w+'px',height:v.h+'px'})};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(moved){tour.add(size?'size':'move');drawAll();check()}};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+document.addEventListener('fullscreenchange',()=>setTimeout(fit,100));
+
+const ad=new URLSearchParams(location.search).get('ad');
+if(ad)$('#title').textContent=ad.slice(0,30)+' için Power BI atölyesi';
+load(S.les);
+</script>
+</body>
+</html>
